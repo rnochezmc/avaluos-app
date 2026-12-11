@@ -94,13 +94,16 @@ export default function CertificacionValorModal({
         if (!desc || desc === 'APARTAMENTO' || desc.startsWith('Renglón') || desc === `Finca ${i + 1}`) {
           desc = f.finca ? `Finca ${f.finca}` : `Renglón ${i + 1}`;
         }
+        const effectiveArea = (existing?.area && existing.area !== '0.00' && existing.area !== '0')
+          ? existing.area
+          : (cleanArea || '0.00');
         const totalNum = (existing?.total && unitario === 0)
           ? Number(existing.total)
-          : parseFloat(((parseFloat(cleanArea) || 0) * unitario).toFixed(2));
+          : parseFloat(((parseFloat(effectiveArea) || 0) * unitario).toFixed(2));
 
         return {
           descripcion: desc,
-          area: (existing?.area && existing.area !== '0.00' && existing.area !== '0') ? existing.area : (cleanArea || '0.00'),
+          area: effectiveArea,
           unidad: existing?.unidad || 'm²',
           valorUnitario: existing?.valorUnitario ?? unitario,
           total: totalNum
@@ -347,7 +350,8 @@ export default function CertificacionValorModal({
       const syncedValores = prev.fincas.map((f, i) => {
         const existing = prev.valores[i];
         const cleanArea = (f.areaValuada || f.areaRegistrada || '0').toString().replace(/[^\d.]/g, '');
-        const areaNum = parseFloat(cleanArea) || 0;
+        const effectiveArea = cleanArea || existing?.area || '0';
+        const areaNum = parseFloat(effectiveArea) || 0;
         const unitario = existing ? (parseFloat(existing.valorUnitario) || 0) : 0;
 
         let desc = existing?.descripcion?.trim();
@@ -363,7 +367,7 @@ export default function CertificacionValorModal({
 
         return {
           descripcion: desc,
-          area: cleanArea || existing?.area || '0',
+          area: effectiveArea,
           unidad: existing?.unidad || 'm²',
           valorUnitario: existing?.valorUnitario ?? unitario,
           total: totalNum
